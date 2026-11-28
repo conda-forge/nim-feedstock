@@ -13,19 +13,30 @@ source:
   target_directory: nim
 
 build:
-  number: 0
-  skip: win
+  number: 1
+  skip: win and target_platform != "win-64"
 
 requirements:
   build:
-    - ${{ compiler('c') }}
-    - ${{ stdlib('c') }}
-    - ${{ compiler('cxx') }}
-    - rsync
+    - if: win
+      then:
+        - ${{ compiler('m2w64_c') }}
+        - ${{ stdlib('m2w64_c') }}
+        - ${{ compiler('m2w64_cxx') }}
+      else:
+        - ${{ compiler('c') }}
+        - ${{ stdlib('c') }}
+        - ${{ compiler('cxx') }}
+        - rsync
     - git
   run:
-    - ${{ c_compiler }}_${{ target_platform }}
-    - ${{ cxx_compiler }}_${{ target_platform }}
+    - if: win
+      then:
+        - ${{ m2w64_c_compiler }}_${{ target_platform }}
+        - ${{ m2w64_cxx_compiler }}_${{ target_platform }}
+      else:
+        - ${{ c_compiler }}_${{ target_platform }}
+        - ${{ cxx_compiler }}_${{ target_platform }}
     # Runtime-loaded by Nim's standard-library TLS wrapper
     - openssl >=3,<4
     # used by nimgrep
@@ -41,21 +52,24 @@ tests:
         - nimsuggest
         - testament
       files:
-        - nim/config/nim.cfg
-        - nim/lib/system.nim
-  - script:
+        - ${{ 'Library' if win else 'nim' }}/config/nim.cfg
+        - ${{ 'Library/lib/nim' if win else 'nim/lib' }}/system.nim
+  - files:
+      recipe:
+        - hello.nim
+        - ssl_smoke.nim
+    script:
       - nim --version
       - nimble --version
       - nimgrep --version
       - nimpretty --version
       - nimsuggest --version
-      - '{ testament 2>&1 || true ; } | grep -qxF Usage:'
-      - echo 'echo "hello"' > foo.nim
-      - nim c -r foo.nim
-      - nim cpp -r foo.nim
-      - |
-        printf '%s\n' 'import std/net' 'let ctx = newContext(verifyMode = CVerifyNone)' 'ctx.destroyContext()' > ssl_smoke.nim
-        nim c -d:ssl -r ssl_smoke.nim
+      - if: win
+        then: 'testament 2>&1 | findstr /x Usage:'
+        else: '{ testament 2>&1 || true ; } | grep -qxF Usage:'
+      - nim c -r hello.nim
+      - nim cpp -r hello.nim
+      - nim c -d:ssl -r ssl_smoke.nim
 
 about:
   homepage: https://nim-lang.org/
