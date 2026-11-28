@@ -7,8 +7,8 @@ set ARCH=64
 call build.bat
 if errorlevel 1 exit /b 1
 
-rem Use the OpenSSL 3 DLL names shipped by conda-forge on win-64.
-echo --define:sslVersion=3-x64>> config\nim.cfg
+type "%RECIPE_DIR%\windows.cfg" >> config\nim.cfg
+if errorlevel 1 exit /b 1
 
 bin\nim.exe c koch
 if errorlevel 1 exit /b 1

@@ -11,6 +11,8 @@ source:
   url: https://nim-lang.org/download/nim-${{ version }}.tar.xz
   sha256: b28bf4da1fce46dba9d16685c981b3d5e98de8db1b60d66f279b0bd2af2d8211
   target_directory: nim
+  patches:
+    - patches/windows-compiler.patch
 
 build:
   number: 1
