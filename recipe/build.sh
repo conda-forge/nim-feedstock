@@ -16,11 +16,12 @@ if [[ ${target_platform} =~ linux.* ]]; then
 gcc.exe %= "$GCC"
 gcc.cpp.exe %= "$GXX"
 gcc.linkerexe %= "$GCC"
+gcc.cpp.linkerexe %= "$GXX"
 gcc.options.linker %= "$LDFLAGS -ldl"
 gcc.cpp.options.linker %= "$LDFLAGS -ldl"
 
 gcc.options.always %= "$CPPFLAGS $CFLAGS ${gcc.options.always}"
-gcc.cpp.options.always %= "$CPPFLAGS $CFLAGS ${gcc.cpp.options.always}"
+gcc.cpp.options.always %= "$CPPFLAGS $CXXFLAGS ${gcc.cpp.options.always}"
 EOF
 
 else
@@ -29,11 +30,12 @@ else
 clang.exe %= "$CLANG"
 clang.cpp.exe %= "$CLANGXX"
 clang.linkerexe %= "$CLANG"
+clang.cpp.linkerexe %= "$CLANGXX"
 clang.options.linker %= "$LDFLAGS"
 clang.cpp.options.linker %= "$LDFLAGS"
 
-clang.options.always %= "$CPPFLAGS $CFLAGS ${gcc.options.always}"
-clang.cpp.options.always %= "$CPPFLAGS $CFLAGS ${gcc.cpp.options.always}"
+clang.options.always %= "$CPPFLAGS $CFLAGS ${clang.options.always}"
+clang.cpp.options.always %= "$CPPFLAGS $CXXFLAGS ${clang.cpp.options.always}"
 EOF
 
 fi

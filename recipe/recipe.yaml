@@ -1,0 +1,72 @@
+schema_version: 1
+
+context:
+  version: "2.4.2"
+
+package:
+  name: nim
+  version: ${{ version }}
+
+source:
+  url: https://nim-lang.org/download/nim-${{ version }}.tar.xz
+  sha256: b28bf4da1fce46dba9d16685c981b3d5e98de8db1b60d66f279b0bd2af2d8211
+  target_directory: nim
+
+build:
+  number: 0
+  skip: win
+
+requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
+    - ${{ compiler('cxx') }}
+    - rsync
+    - git
+  run:
+    - ${{ c_compiler }}_${{ target_platform }}
+    - ${{ cxx_compiler }}_${{ target_platform }}
+    # used by nimble
+    - openssl >=1.1
+    # used by nimgrep
+    - pcre
+
+tests:
+  - package_contents:
+      bin:
+        - nim
+        - nimble
+        - nimgrep
+        - nimpretty
+        - nimsuggest
+        - testament
+      files:
+        - nim/config/nim.cfg
+        - nim/lib/system.nim
+  - script:
+      - nim --version
+      - nimble --version
+      - nimgrep --version
+      - nimpretty --version
+      - nimsuggest --version
+      - '{ testament 2>&1 || true ; } | grep -qxF Usage:'
+      - echo 'echo "hello"' > foo.nim
+      - nim c -r foo.nim
+      - nim cpp -r foo.nim
+
+about:
+  homepage: https://nim-lang.org/
+  license: MIT
+  license_file: nim/copying.txt
+  summary: Nim programming language
+  description: |
+    Nim is a statically typed compiled systems programming language. It combines successful concepts from mature languages like Python, Ada and Modula.
+  documentation: https://nim-lang.org/documentation.html
+  repository: https://github.com/nim-lang/Nim
+
+extra:
+  recipe-maintainers:
+    - daylinmorgan
+    - pb-cdunn
+    - btcross26
+    - wolfv
