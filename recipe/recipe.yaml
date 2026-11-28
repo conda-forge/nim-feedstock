@@ -26,8 +26,8 @@ requirements:
   run:
     - ${{ c_compiler }}_${{ target_platform }}
     - ${{ cxx_compiler }}_${{ target_platform }}
-    # used by nimble
-    - openssl >=1.1
+    # Runtime-loaded by Nim's standard-library TLS wrapper
+    - openssl >=3,<4
     # used by nimgrep
     - pcre
 
@@ -53,6 +53,9 @@ tests:
       - echo 'echo "hello"' > foo.nim
       - nim c -r foo.nim
       - nim cpp -r foo.nim
+      - |
+        printf '%s\n' 'import std/net' 'let ctx = newContext(verifyMode = CVerifyNone)' 'ctx.destroyContext()' > ssl_smoke.nim
+        nim c -d:ssl -r ssl_smoke.nim
 
 about:
   homepage: https://nim-lang.org/
