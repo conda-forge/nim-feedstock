@@ -1,6 +1,6 @@
-From 0a47ca7f64b142b47b1bc8e4a1f4a4fe54a1dd92 Mon Sep 17 00:00:00 2001
+From 7a0b5f8866952dd1dd07dedbaf185110976f1893 Mon Sep 17 00:00:00 2001
 From: Wolf Vollprecht <w.vollprecht@gmail.com>
-Date: Sat, 28 Nov 2026 16:29:55 +0100
+Date: Sat, 28 Nov 2026 16:30:45 +0100
 Subject: [PATCH] Honor the activated C compiler in the Windows bootstrap
 
 ---
@@ -8,7 +8,7 @@ Subject: [PATCH] Honor the activated C compiler in the Windows bootstrap
  1 file changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/build.bat b/build.bat
-index fb377f0..728d863 100644
+index 80b2b72..841e765 100644
 --- a/build.bat
 +++ b/build.bat
 @@ -1,7 +1,7 @@
