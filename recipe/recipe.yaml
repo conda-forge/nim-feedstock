@@ -13,7 +13,7 @@ source:
   target_directory: nim
 
 build:
-  number: 0
+  number: 1
   skip: win
 
 requirements:
@@ -59,8 +59,24 @@ tests:
 
 about:
   homepage: https://nim-lang.org/
-  license: MIT
-  license_file: nim/copying.txt
+  license: MIT AND BSD-3-Clause
+  license_file:
+    - nim/copying.txt
+    - nim/dist/nimble/license.txt
+    - nim/dist/nimony/license.txt
+    - nim/dist/nimble/vendor/bearssl/bearssl/csources/LICENSE.txt
+    - nim/dist/nimble/pubgrub/pubgrub.nimble
+    - nim/dist/nimble/pubgrub/src/pubgrub.nim
+    # Missing from the release archive; provenance is in licenses/README.md.
+    - licenses/README.md
+    - licenses/checksums.txt
+    - licenses/zippy.txt
+    - licenses/sat.txt
+    - licenses/chronos.txt
+    - licenses/results.txt
+    - licenses/stew.txt
+    - licenses/httputils.txt
+    - licenses/nim-bearssl.txt
   summary: Nim programming language
   description: |
     Nim is a statically typed compiled systems programming language. It combines successful concepts from mature languages like Python, Ada and Modula.
