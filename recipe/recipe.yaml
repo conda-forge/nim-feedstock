@@ -67,7 +67,12 @@ tests:
       - nimpretty --version
       - nimsuggest --version
       - if: win
-        then: 'testament 2>&1 | findstr /x Usage:'
+        then: |
+          testament > testament-help.txt 2>&1
+          set "TESTAMENT_EXIT=%ERRORLEVEL%"
+          type testament-help.txt
+          if not "%TESTAMENT_EXIT%"=="1" exit /b 1
+          findstr /b /l /c:"Usage:" testament-help.txt
         else: '{ testament 2>&1 || true ; } | grep -qxF Usage:'
       - nim c -r hello.nim
       - nim cpp -r hello.nim
