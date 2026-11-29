@@ -5,7 +5,7 @@ Feedstock license: [BSD-3-Clause](https://github.com/conda-forge/nim-feedstock/b
 
 Home: https://nim-lang.org/
 
-Package license: MIT
+Package license: MIT AND BSD-3-Clause
 
 Summary: Nim programming language
 

@@ -11,21 +11,34 @@ source:
   url: https://nim-lang.org/download/nim-${{ version }}.tar.xz
   sha256: b28bf4da1fce46dba9d16685c981b3d5e98de8db1b60d66f279b0bd2af2d8211
   target_directory: nim
+  patches:
+    - patches/windows-compiler.patch
 
 build:
-  number: 0
-  skip: win
+  number: 1
+  skip: win and target_platform != "win-64"
 
 requirements:
   build:
-    - ${{ compiler('c') }}
-    - ${{ stdlib('c') }}
-    - ${{ compiler('cxx') }}
-    - rsync
+    - if: win
+      then:
+        - ${{ compiler('m2w64_c') }}
+        - ${{ stdlib('m2w64_c') }}
+        - ${{ compiler('m2w64_cxx') }}
+      else:
+        - ${{ compiler('c') }}
+        - ${{ stdlib('c') }}
+        - ${{ compiler('cxx') }}
+        - rsync
     - git
   run:
-    - ${{ c_compiler }}_${{ target_platform }}
-    - ${{ cxx_compiler }}_${{ target_platform }}
+    - if: win
+      then:
+        - ${{ m2w64_c_compiler }}_${{ target_platform }}
+        - ${{ m2w64_cxx_compiler }}_${{ target_platform }}
+      else:
+        - ${{ c_compiler }}_${{ target_platform }}
+        - ${{ cxx_compiler }}_${{ target_platform }}
     # Runtime-loaded by Nim's standard-library TLS wrapper
     - openssl >=3,<4
     # used by nimgrep
@@ -41,26 +54,50 @@ tests:
         - nimsuggest
         - testament
       files:
-        - nim/config/nim.cfg
-        - nim/lib/system.nim
-  - script:
+        - ${{ 'Library' if win else 'nim' }}/config/nim.cfg
+        - ${{ 'Library/lib/nim' if win else 'nim/lib' }}/system.nim
+  - files:
+      recipe:
+        - hello.nim
+        - ssl_smoke.nim
+    script:
       - nim --version
       - nimble --version
       - nimgrep --version
       - nimpretty --version
       - nimsuggest --version
-      - '{ testament 2>&1 || true ; } | grep -qxF Usage:'
-      - echo 'echo "hello"' > foo.nim
-      - nim c -r foo.nim
-      - nim cpp -r foo.nim
-      - |
-        printf '%s\n' 'import std/net' 'let ctx = newContext(verifyMode = CVerifyNone)' 'ctx.destroyContext()' > ssl_smoke.nim
-        nim c -d:ssl -r ssl_smoke.nim
+      - if: win
+        then: |
+          testament > testament-help.txt 2>&1
+          set "TESTAMENT_EXIT=%ERRORLEVEL%"
+          type testament-help.txt
+          if not "%TESTAMENT_EXIT%"=="1" exit /b 1
+          findstr /b /l /c:"Usage:" testament-help.txt
+        else: '{ testament 2>&1 || true ; } | grep -qxF Usage:'
+      - nim c -r hello.nim
+      - nim cpp -r hello.nim
+      - nim c -d:ssl -r ssl_smoke.nim
 
 about:
   homepage: https://nim-lang.org/
-  license: MIT
-  license_file: nim/copying.txt
+  license: MIT AND BSD-3-Clause
+  license_file:
+    - nim/copying.txt
+    - nim/dist/nimble/license.txt
+    - nim/dist/nimony/license.txt
+    - nim/dist/nimble/vendor/bearssl/bearssl/csources/LICENSE.txt
+    - nim/dist/nimble/pubgrub/pubgrub.nimble
+    - nim/dist/nimble/pubgrub/src/pubgrub.nim
+    # Missing from the release archive; provenance is in licenses/README.md.
+    - licenses/README.md
+    - licenses/checksums.txt
+    - licenses/zippy.txt
+    - licenses/sat.txt
+    - licenses/chronos.txt
+    - licenses/results.txt
+    - licenses/stew.txt
+    - licenses/httputils.txt
+    - licenses/nim-bearssl.txt
   summary: Nim programming language
   description: |
     Nim is a statically typed compiled systems programming language. It combines successful concepts from mature languages like Python, Ada and Modula.
